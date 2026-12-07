@@ -106,6 +106,14 @@
   .uploadbox{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:#fafcfc;cursor:pointer}
   .uploadbox.done{border-color:var(--ok);background:#f2fbf5}
   .uploadbox .big{font-size:26px}
+  /* --- revision: plain-language description popups on configurator options --- */
+  .tipwrap{position:relative;display:inline-flex;vertical-align:middle}
+  .info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700;font-style:italic;cursor:pointer;background:#fff;padding:0;line-height:1;font-family:Georgia,serif}
+  .info:hover,.info:focus{border-color:var(--brand);color:var(--brand);outline:none}
+  .tip{position:absolute;z-index:50;bottom:calc(100% + 9px);left:0;width:250px;background:#102a2a;color:#fff;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:8px;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .12s;text-align:left;font-weight:400}
+  .tip::after{content:"";position:absolute;top:100%;left:14px;border:6px solid transparent;border-top-color:#102a2a}
+  .tipwrap:hover .tip,.tipwrap:focus-within .tip,.tip.show{opacity:1;visibility:visible}
+  @media(max-width:820px){.tip{left:auto;right:0;width:220px}.tip::after{left:auto;right:14px}}
 </style>
 </head>
 <body>
@@ -324,6 +332,17 @@ function renderProducts(){
   });
 }
 
+/* ---------- revision: plain-language option descriptions ---------- */
+const DESC = {
+  format: "Quantity is how many cards you get. Front only prints on one side; Both sides prints front and back and costs about 25% more. For handing out at a busy festival, both sides lets you fit your menu, hours, and socials.",
+  paper: "How thick and sturdy the card feels. 14pt Gloss: thick and shiny, the standard. 16pt Matte: extra thick and sturdy, no glare. 110lb Linen: textured, premium feel. 14pt Uncoated: thinner, and you can write on it. Gloss UV adds a shiny protective coat; Rounded corners soften the edges.",
+  proof: "A proof is a last check of your file before we print. PDF proof by email lets you catch mistakes and adds about 1 business day. No proof prints right away, but you take responsibility for any errors.",
+  turn: "Business days we take to print after your proof is approved. Faster options cost a little more. We are closed Nov 26 to 27, and the ship date on the right already skips those days."
+};
+function infoTip(text){
+  return `<span class="tipwrap"><button type="button" class="info" aria-label="What does this mean?" onclick="this.parentNode.querySelector('.tip').classList.toggle('show')">i</button><span class="tip">${text}</span></span>`;
+}
+
 /* ---------- RENDER: CONFIGURE ---------- */
 function startConfig(pid){
   const prod=PRODUCTS.find(p=>p.id===pid);
@@ -339,7 +358,7 @@ function renderConfig(){
   const p=document.getElementById('cfgPanel');
   p.innerHTML=`
   <div class="group">
-    <h4>1 · Format</h4>
+    <h4>1 · Format ${infoTip(DESC.format)}</h4>
     <p class="hint">How many, and printed one side or both.</p>
     <div class="field"><label>Quantity</label>
       <select onchange="setv('qty',+this.value)">${QTYS.map(q=>`<option ${S.qty===q?'selected':''}>${q}</option>`).join('')}</select></div>
@@ -349,7 +368,7 @@ function renderConfig(){
     </div>
   </div>
   <div class="group">
-    <h4>2 · Paper &amp; finish</h4>
+    <h4>2 · Paper &amp; finish ${infoTip(DESC.paper)}</h4>
     <p class="hint">Thicker stock and coatings cost a little more.</p>
     <div class="opt-row" style="margin-bottom:10px">
       ${PAPERS.map(pp=>optCard(S.paper===pp.v,`setv('paper','${pp.v}')`,pp.label,pp.note)).join('')}
@@ -360,7 +379,7 @@ function renderConfig(){
     </div>
   </div>
   <div class="group">
-    <h4>3 · Artwork &amp; proofing <span class="req">*</span></h4>
+    <h4>3 · Artwork &amp; proofing <span class="req">*</span> ${infoTip(DESC.proof)}</h4>
     <p class="hint">A proof lets you catch mistakes before we print. Required so nothing prints wrong.</p>
     <div class="field" id="g-proof"><label>Proofing <span class="req">*</span></label>
       <select onchange="setv('proof',this.value)">
@@ -370,7 +389,7 @@ function renderConfig(){
     </div>
   </div>
   <div class="group">
-    <h4>4 · Turnaround</h4>
+    <h4>4 · Turnaround ${infoTip(DESC.turn)}</h4>
     <p class="hint">Business days in production. We're closed Nov 26–27 (Thanksgiving); the delivery date on the right already skips those.</p>
     <div class="field"><label>Production time</label>
       <select onchange="setv('turn',this.value)">${TURN.map(t=>`<option value="${t.v}" ${S.turn===t.v?'selected':''}>${t.label}</option>`).join('')}</select></div>
